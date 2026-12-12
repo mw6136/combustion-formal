@@ -22,7 +22,7 @@ jobs:
       projects: ${{ steps.list.outputs.projects }}
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: List the top-level folders that contain a lakefile
         id: list
@@ -49,7 +49,7 @@ jobs:
         working-directory: ${{ matrix.project }}
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Check that every proof is complete
         run: |
@@ -88,7 +88,7 @@ jobs:
 
       - name: Upload the resolved lake manifest
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lake-manifest-${{ matrix.project }}
           path: ${{ matrix.project }}/lake-manifest.json
