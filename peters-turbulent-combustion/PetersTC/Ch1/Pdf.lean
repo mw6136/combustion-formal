@@ -114,7 +114,7 @@ theorem marginal_prod (D₁ D₂ : Density) (u : ℝ) : ∫ v, D₁.P u * D₂.P
 /-- Eqs. (1.15) and (1.17): if `u` and `v` are statistically independent, so that
 `P(u, v) = P₁(u) P₂(v)`, the covariance `\overline{u'v'}` vanishes. -/
 theorem covariance_prod (D₁ D₂ : Density) (h₁ : Integrable fun u => u * D₁.P u)
-    (h₂ : Integrable fun v => v * D₂.P v) :
+    (_h₂ : Integrable fun v => v * D₂.P v) :
     ∫ z : ℝ × ℝ, (z.1 - D₁.mean) * (z.2 - D₂.mean) * (D₁.P z.1 * D₂.P z.2)
       ∂(volume.prod volume) = 0 := by
   have e : (fun z : ℝ × ℝ => (z.1 - D₁.mean) * (z.2 - D₂.mean) * (D₁.P z.1 * D₂.P z.2)) =

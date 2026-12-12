@@ -387,7 +387,16 @@ theorem hasFDerivAt_twoScale {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
     {ψ : ℝ × E → ℝ} {ψ' : ℝ × E →L[ℝ] ℝ} {G : E → ℝ} {G' : E →L[ℝ] ℝ} {ε G₀ : ℝ} {x : E}
     (hψ : HasFDerivAt ψ ψ' (ε⁻¹ * (G x - G₀), x)) (hG : HasFDerivAt G G' x) :
     HasFDerivAt (fun y => ψ (ε⁻¹ * (G y - G₀), y))
-      (ψ'.comp ((ε⁻¹ • G').prod (ContinuousLinearMap.id ℝ E))) x :=
-  hψ.comp x (((hG.sub_const G₀).const_mul ε⁻¹).prod (hasFDerivAt_id x))
+      (ψ'.comp ((ε⁻¹ • G').prod (ContinuousLinearMap.id ℝ E))) x := by
+  obtain ⟨p, hp⟩ : ∃ p : E → ℝ × E, p = fun y => (ε⁻¹ * (G y - G₀), y) := ⟨_, rfl⟩
+  have hψ' : HasFDerivAt ψ ψ' (p x) := by
+    rw [hp]
+    exact hψ
+  have hpath : HasFDerivAt p ((ε⁻¹ • G').prod (ContinuousLinearMap.id ℝ E)) x := by
+    rw [hp]
+    exact ((hG.sub_const G₀).const_mul ε⁻¹).prod (hasFDerivAt_id x)
+  have h := hψ'.comp x hpath
+  rw [hp] at h
+  exact h
 
 end PetersTC

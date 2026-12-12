@@ -126,7 +126,7 @@ theorem length_succ (ℓ : ℝ) (n : ℕ) : length ℓ (n + 1) = length ℓ n / 
 
 /-- Eq. (1.57): with turnover time `tₙ = ℓₙ/vₙ`, the transfer rate `vₙ³/ℓₙ` can also be written
 `vₙ²/tₙ` and `ℓₙ²/tₙ³`. -/
-theorem rates {v ℓ : ℝ} (hv : v ≠ 0) (hℓ : ℓ ≠ 0) :
+theorem rates {v ℓ : ℝ} (_hv : v ≠ 0) (hℓ : ℓ ≠ 0) :
     v ^ 2 / (ℓ / v) = v ^ 3 / ℓ ∧ ℓ ^ 2 / (ℓ / v) ^ 3 = v ^ 3 / ℓ := by
   constructor <;> field_simp <;> ring
 

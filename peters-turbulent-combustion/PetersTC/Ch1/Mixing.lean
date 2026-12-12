@@ -96,6 +96,7 @@ their two values; all other particles are unchanged. -/
 def curlMix (ψ : ι → ℝ) (p q : ι) : ι → ℝ :=
   fun j => if j = p ∨ j = q then (ψ p + ψ q) / 2 else ψ j
 
+omit [Nonempty ι] in
 /-- Only the mixing pair changes. -/
 theorem sum_curlMix_sub (ψ : ι → ℝ) {p q : ι} (hpq : p ≠ q) (f : ℝ → ℝ) :
     ∑ j, (f (curlMix ψ p q j) - f (ψ j))
@@ -105,6 +106,7 @@ theorem sum_curlMix_sub (ψ : ι → ℝ) {p q : ι} (hpq : p ≠ q) (f : ℝ �
   · intro c _ hc
     simp [curlMix, hc.1, hc.2]
 
+omit [Nonempty ι] in
 /-- Eq. (1.134): pair mixing conserves the ensemble mean. -/
 theorem curlMix_sum (ψ : ι → ℝ) {p q : ι} (hpq : p ≠ q) :
     ∑ j, curlMix ψ p q j = ∑ j, ψ j := by
@@ -112,6 +114,7 @@ theorem curlMix_sum (ψ : ι → ℝ) {p q : ι} (hpq : p ≠ q) :
   simp only [Finset.sum_sub_distrib] at h
   linarith
 
+omit [Nonempty ι] in
 /-- Eq. (1.134): pair mixing lowers the sum of squares by `(ψ_p - ψ_q)²/2`, so the variance
 decreases by `(ψ_p - ψ_q)²/(2N)`. -/
 theorem curlMix_sum_sq (ψ : ι → ℝ) {p q : ι} (hpq : p ≠ q) :

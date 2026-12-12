@@ -106,7 +106,7 @@ theorem η_sq_div_tη (hν : 0 < ν) (hε : 0 < ε) : K.η ^ 2 / K.tη = ν := b
 
 /-- Eqs. (1.53)–(1.54): if the Taylor scale `lT` satisfies `ε = 15 ν v'²/lT²`, then
 `lT = √15 · v' · t_η` (the book writes this as a proportionality). -/
-theorem taylor_scale (hν : 0 < ν) (hε : 0 < ε) {lT u : ℝ} (hlT : 0 < lT) (hu : 0 < u)
+theorem taylor_scale (hν : 0 < ν) (_hε : 0 < ε) {lT u : ℝ} (hlT : 0 < lT) (hu : 0 < u)
     (h : ε = 15 * ν * u ^ 2 / lT ^ 2) : lT = Real.sqrt 15 * u * K.tη := by
   have hν' := hν.ne'
   have hl := hlT.ne'

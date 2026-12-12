@@ -167,7 +167,7 @@ theorem virtual_origin {d s x₀ : ℝ} (hx : x₀ ≠ 0) (h : 6.56 * d * s / (0
 /-- Eq. (3.110): for ideal gases at the same pressure, `ρ = pW/(RT)`, so
 `ρ₀/ρ_st = (W₀/W_st)(T_st/T₀)`. -/
 theorem density_ratio {p R W0 Wst T0 Tst : ℝ} (hp : p ≠ 0) (hR : R ≠ 0) (hW : Wst ≠ 0)
-    (hT0 : T0 ≠ 0) (hTst : Tst ≠ 0) :
+    (hT0 : T0 ≠ 0) (_hTst : Tst ≠ 0) :
     p * W0 / (R * T0) / (p * Wst / (R * Tst)) = W0 / Wst * (Tst / T0) := by
   field_simp_ring
 

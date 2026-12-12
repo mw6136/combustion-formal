@@ -116,7 +116,7 @@ theorem thin_reaction_zones_gEquation (gT gG v : E) (ρ D κ N ωT Tt Gt sd : �
 relations `η = v_η t_η`, `η²/t_η = ν`, the equation `∂G/∂t + v·∇G = s|∇G| - Dκ|∇G|` becomes
 `∂G/∂t* + v*·∇*G = (s/v_η)|∇*G| - (D/ν)κ*|∇*G|`. -/
 theorem kolmogorov_scaling (g v : E) (Gt s D κ ν η tη vη : ℝ) (hη : 0 < η) (htη : 0 < tη)
-    (hvη : 0 < vη) (hν : 0 < ν) (h1 : η = vη * tη) (h2 : η ^ 2 / tη = ν)
+    (hvη : 0 < vη) (_hν : 0 < ν) (h1 : η = vη * tη) (h2 : η ^ 2 / tη = ν)
     (hG : Gt + ⟪v, g⟫ = s * ‖g‖ - D * κ * ‖g‖) :
     tη * Gt + ⟪vη⁻¹ • v, η • g⟫ = s / vη * ‖η • g‖ - D / ν * (η * κ) * ‖η • g‖ := by
   rw [real_inner_smul_left, real_inner_smul_right, norm_smul, Real.norm_eq_abs, abs_of_pos hη]
