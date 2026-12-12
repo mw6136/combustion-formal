@@ -44,9 +44,13 @@ def dZsim (η : ℝ) : ℝ := -(Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-η ^ 
 theorem hasDerivAt_Zsim (η : ℝ) : HasDerivAt Zsim (dZsim η) η := by
   have hs : HasDerivAt (fun η : ℝ => η / Real.sqrt 2) (1 / Real.sqrt 2) η :=
     (hasDerivAt_id η).div_const _
+  have h1 : HasDerivAt (fun η => erfc (η / Real.sqrt 2))
+      (-(2 / Real.sqrt Real.pi * Real.exp (-(η / Real.sqrt 2) ^ 2)) * (1 / Real.sqrt 2)) η := by
+    have h2 := (hasDerivAt_erfc (η / Real.sqrt 2)).comp η hs
+    exact h2
   have h : HasDerivAt Zsim
       (-(2 / Real.sqrt Real.pi * Real.exp (-(η / Real.sqrt 2) ^ 2)) * (1 / Real.sqrt 2) / 2) η :=
-    ((hasDerivAt_erfc (η / Real.sqrt 2)).comp η hs).div_const 2
+    h1.div_const 2
   refine h.congr_deriv ?_
   have h2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have he : Real.exp (-(η / Real.sqrt 2) ^ 2) = Real.exp (-η ^ 2 / 2) := by

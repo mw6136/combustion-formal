@@ -115,8 +115,8 @@ theorem sin_angle {u sL α : ℝ} (hsL : 0 < sL) (hu : sL < u) (hα0 : 0 < α)
   have hsq : (Real.sin α * u) ^ 2 = sL ^ 2 := by
     linear_combination (Real.sin α * Real.sqrt (u ^ 2 - sL ^ 2) + sL * Real.cos α) * htan
       - Real.sin α ^ 2 * h2 + sL ^ 2 * h1
-  have hsu : Real.sin α * u = sL :=
-    eq_of_sq_eq_sq_of_nonneg (mul_nonneg hs.le hu0.le) hsL.le hsq
+  have hsu : Real.sin α * u = sL := by
+    rw [← Real.sqrt_sq (mul_nonneg hs.le hu0.le), hsq, Real.sqrt_sq hsL.le]
   rw [eq_div_iff hu0.ne']
   exact hsu
 
@@ -276,7 +276,7 @@ theorem constant_front {a s D₀ : ℝ} (ha : 0 < a) :
     refine h.congr_deriv ?_
     field_simp_ring
   · have h := ((Real.tendsto_exp_atBot.comp
-      (tendsto_id.const_mul_atTop_of_neg (neg_neg_of_pos ha))).const_mul (D₀ - s / a)).const_add
+      (tendsto_id.const_mul_atTop_of_neg (show -a < 0 by linarith))).const_mul (D₀ - s / a)).const_add
       (s / a)
     rw [mul_zero, add_zero] at h
     exact h
@@ -298,17 +298,14 @@ theorem flame_position_variance (xf : Ω → ℝ) (G₀ x : ℝ) :
     have e : (fun ω => G₀ + x - xf ω) = (fun _ => G₀ + x) - xf := by
       funext ω
       simp
-    rw [e, map_sub, E.avg_const]
+    rw [e, _root_.map_sub, E.avg_const]
   have hfl : E.fluct (fun ω => G₀ + x - xf ω) = fun ω => -E.fluct xf ω := by
     funext ω
     simp only [Ensemble.fluct, hmean]
     ring
   refine ⟨hfl, ?_⟩
   rw [hfl]
-  congr 1
-  funext ω
-  simp only [Pi.mul_apply]
-  ring
+  exact congrArg E.avg (funext fun ω => by simp only [Pi.mul_apply]; ring)
 
 end Ensemble
 
@@ -336,7 +333,7 @@ theorem thicknessSq_zero (a3 a4 cs ℓ ℓF : ℝ) : thicknessSq a3 a4 cs ℓ �
 theorem tendsto_thicknessSq {a3 a4 cs ℓ ℓF : ℝ} (hcs : 0 < cs) :
     Tendsto (thicknessSq a3 a4 cs ℓ ℓF) atTop (𝓝 (2 * a3 * a4 / cs * ℓ ^ 2)) := by
   have hE : Tendsto (fun θ => Real.exp (-cs * θ)) atTop (𝓝 0) :=
-    Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_neg_of_pos hcs))
+    Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (show -cs < 0 by linarith))
   have h := ((hE.const_sub 1).const_mul (2 * a3 * a4 / cs * ℓ ^ 2)).add (hE.const_mul (ℓF ^ 2))
   rw [sub_zero, mul_one, mul_zero, add_zero] at h
   exact h

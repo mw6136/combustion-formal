@@ -51,7 +51,7 @@ theorem mixing_term {Q' Q'' : ℝ → ℝ} {Z k : E → ℝ} {x : E}
   have hc : HasFDerivAt (fun y => Q' (Z y)) (Q'' (Z x) • fderiv ℝ Z x) x :=
     hQ'.comp_hasFDerivAt x hZ.hasFDerivAt
   rw [divergence_smul hc.differentiableAt hj, hc.fderiv, ContinuousLinearMap.smul_apply,
-    smul_eq_mul, map_smul, smul_eq_mul, ← VectorCalculus.inner_gradient,
+    smul_eq_mul, _root_.map_smul, smul_eq_mul, ← VectorCalculus.inner_gradient,
     real_inner_self_eq_norm_sq]
   ring
 
@@ -79,7 +79,7 @@ theorem eq_zero_of_ae_of_continuous {R : ℝ → ℝ} {U : Set ℝ} (hU : IsOpen
   have hpos : 0 < volume (U ∩ {x | R x ≠ 0}) := hS.measure_pos volume ⟨p, hp, hne⟩
   have hset : {x | ¬(x ∈ U → R x = 0)} = U ∩ {x | R x ≠ 0} := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_inter_iff, not_imp, ne_eq]
+    simp only [Set.mem_setOf_eq, Set.mem_inter_iff, _root_.not_imp, ne_eq]
   rw [ae_iff, hset] at h
   exact hpos.ne' h
 
@@ -91,8 +91,10 @@ theorem test_boundary {Q : ℝ → ℝ} (hsupp : tsupport Q ⊆ Ioo 0 1) {p : �
     rcases hp with rfl | rfl
     · exact lt_irrefl _ hm.1
     · exact lt_irrefl _ hm.2
-  exact ⟨image_eq_zero_of_nmem_tsupport hp',
-    image_eq_zero_of_nmem_tsupport fun h => hp' (tsupport_deriv_subset h)⟩
+  have hd : deriv Q p = 0 := by
+    by_contra hne
+    exact hp' (support_deriv_subset (Function.mem_support.mpr hne))
+  exact ⟨image_eq_zero_of_nmem_tsupport hp', hd⟩
 
 variable {A G G' G'' : ℝ → ℝ}
 
