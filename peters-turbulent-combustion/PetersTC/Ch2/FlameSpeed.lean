@@ -278,16 +278,21 @@ variable {A θ c : ℝ}
 theorem front_zero : front A θ c 0 = θ := by
   rw [front, if_pos le_rfl, mul_zero, Real.exp_zero, mul_one]
 
+/-- `e^x < 1` for `x < 0`. -/
+theorem rexp_lt_one_of_neg {x : ℝ} (hx : x < 0) : Real.exp x < 1 := by
+  have h := Real.exp_strictMono hx
+  rwa [Real.exp_zero] at h
+
 theorem front_lt_of_neg (hc : 0 < c) (hθ0 : 0 < θ) {ξ : ℝ} (hξ : ξ < 0) :
     front A θ c ξ < θ := by
   rw [front, if_pos hξ.le]
-  exact mul_lt_of_lt_one_right hθ0 (Real.exp_lt_one.mpr (mul_neg_of_pos_of_neg hc hξ))
+  exact mul_lt_of_lt_one_right hθ0 (rexp_lt_one_of_neg (mul_neg_of_pos_of_neg hc hξ))
 
 theorem lt_front_of_pos (hL0 : rootNeg A c < 0) (hθ1 : θ < 1) {ξ : ℝ} (hξ : 0 < ξ) :
     θ < front A θ c ξ := by
   rw [front, if_neg (not_le.mpr hξ)]
   have h := mul_lt_of_lt_one_right (sub_pos.mpr hθ1)
-    (Real.exp_lt_one.mpr (mul_neg_of_neg_of_pos hL0 hξ))
+    (rexp_lt_one_of_neg (mul_neg_of_neg_of_pos hL0 hξ))
   linarith
 
 /-- `front` is `C¹` with derivative `front'` once the slopes of the two branches match at the

@@ -282,9 +282,7 @@ theorem favre_momentum {d : ℕ} (Dt : (X → ℝ) →ₗ[ℝ] (X → ℝ))
     fun k f => (hDx k f).symm
   have hAvg : E.mean (fun ω => Dt (ρ ω * v i ω) + ∑ k, Dx k (ρ ω * v k ω * v i ω))
       = E.mean (fun ω => -Dx i (p ω) + ∑ k, Dx k (τ k ω) + g • ρ ω) := by
-    congr 1
-    funext ω
-    exact hmom ω
+    exact congrArg E.mean (funext hmom)
   simp only [E.mean_add, E.mean_neg, E.mean_smul, E.mean_sum, hDt', hDx'] at hAvg
   have hfav : ∀ k, E.mean ρ * E.fmean ρ (v k) * E.fmean ρ (v i)
       = E.mean (fun ω => ρ ω * v k ω * v i ω)
@@ -312,9 +310,7 @@ theorem favre_scalar {d : ℕ} (Dt : (X → ℝ) →ₗ[ℝ] (X → ℝ))
     fun k f => (hDx k f).symm
   have hAvg : E.mean (fun ω => Dt (ρ ω * ψ ω) + ∑ k, Dx k (ρ ω * v k ω * ψ ω))
       = E.mean (fun ω => ∑ k, Dx k (J k ω) + w ω) := by
-    congr 1
-    funext ω
-    exact hψ ω
+    exact congrArg E.mean (funext hψ)
   simp only [E.mean_add, E.mean_sum, hDt', hDx'] at hAvg
   have hfav : ∀ k, E.mean ρ * E.fmean ρ (v k) * E.fmean ρ ψ
       = E.mean (fun ω => ρ ω * v k ω * ψ ω)
@@ -371,8 +367,8 @@ theorem favre_mixtureFraction {d : ℕ} (Dt : (X → ℝ) →ₗ[ℝ] (X → ℝ
     intro ω
     simp only [map_zero, Finset.sum_const_zero, add_zero]
     exact hZ ω
-  have h := E.favre_scalar_convective Dt Dx hDt hDx hLt hLx ρ Z (fun _ => 0) (fun _ _ => 0) hρ
-    hcont hψ
+  have h := E.favre_scalar_convective Dt Dx hDt hDx hLt hLx ρ Z (fun _ => 0) v
+    (fun _ _ => 0) hρ hcont hψ
   have h0 : E.mean (fun (_ : Ω) => (0 : X → ℝ)) = 0 := E.mean_zero
   simp only [h0, map_zero, Finset.sum_const_zero, zero_sub, add_zero] at h
   exact h

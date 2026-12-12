@@ -126,10 +126,10 @@ theorem divergence_normalField {G : E → ℝ} (hg : DifferentiableAt ℝ (gradi
         / ‖gradient G x‖ := by
   have hn0 : ‖gradient G x‖ ≠ 0 := norm_ne_zero_iff.mpr hg0
   have ha : HasFDerivAt (fun y => ‖gradient G y‖) (fderiv ℝ (fun y => ‖gradient G y‖) x) x :=
-    (hg.norm hg0).hasFDerivAt
+    (hg.norm ℝ hg0).hasFDerivAt
   have hf : HasFDerivAt (fun y => -‖gradient G y‖⁻¹)
       (-(-(‖gradient G x‖ ^ 2)⁻¹ • fderiv ℝ (fun y => ‖gradient G y‖) x)) x :=
-    (ha.inv hn0).neg
+    ((hasDerivAt_inv hn0).comp_hasFDerivAt x ha).neg
   have hsplit : divergence ℝ (normalField G) x
       = -‖gradient G x‖⁻¹ * divergence ℝ (gradient G) x
         + fderiv ℝ (fun y => -‖gradient G y‖⁻¹) x (gradient G x) :=

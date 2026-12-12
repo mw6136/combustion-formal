@@ -135,9 +135,9 @@ theorem bounds {sL v vη ℓ η ε : ℝ} (hε : 0 < ε) (hvη : 0 ≤ vη) (h1 
   rw [hℓ, hη]
   constructor
   · apply div_le_div_of_nonneg_right _ hε.le
-    exact pow_le_pow_left hvη h1 3
+    exact pow_le_pow_left₀ hvη h1 3
   · apply div_le_div_of_nonneg_right _ hε.le
-    exact pow_le_pow_left (hvη.trans h1) h2 3
+    exact pow_le_pow_left₀ (hvη.trans h1) h2 3
 
 /-- Eq. (2.33): the Obukhov–Corrsin scale is the eddy size whose turnover time `tₙ`, with
 `tₙ³ = ℓₙ²/ε` (Eq. (1.57)), equals the diffusion time `ℓₙ²/D`; this holds exactly when

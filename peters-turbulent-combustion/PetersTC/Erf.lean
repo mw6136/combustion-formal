@@ -38,10 +38,7 @@ def erfcInv (y : ℝ) : ℝ := Function.invFun erfc y
 theorem sqrt_pi_pos : 0 < Real.sqrt Real.pi := Real.sqrt_pos.mpr Real.pi_pos
 
 theorem continuous_exp_neg_sq : Continuous (fun t : ℝ => Real.exp (-t ^ 2)) := by
-  first
-  | fun_prop
-  | continuity
-  | exact Real.continuous_exp.comp (continuous_pow 2).neg
+  fun_prop
 
 /-! ### The error function -/
 
@@ -253,9 +250,13 @@ theorem integral_Ioi_gaussianPDFReal (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) (c 
     intro x _
     have hs : HasDerivAt (fun x => (x - μ) / σ) (1 / σ) x :=
       ((hasDerivAt_id x).sub_const μ).div_const σ
+    have h1 : HasDerivAt (fun x => erfc ((x - μ) / σ))
+        (-(2 / Real.sqrt Real.pi * Real.exp (-((x - μ) / σ) ^ 2)) * (1 / σ)) x := by
+      have h2 := (hasDerivAt_erfc ((x - μ) / σ)).comp x hs
+      exact h2
     have h : HasDerivAt (fun x => -(erfc ((x - μ) / σ) / 2))
         (-(-(2 / Real.sqrt Real.pi * Real.exp (-((x - μ) / σ) ^ 2)) * (1 / σ) / 2)) x :=
-      (((hasDerivAt_erfc ((x - μ) / σ)).comp x hs).div_const 2).neg
+      (h1.div_const 2).neg
     refine h.congr_deriv ?_
     have he : Real.exp (-((x - μ) / σ) ^ 2) = Real.exp (-(x - μ) ^ 2 / (2 * (v : ℝ))) := by
       congr 1
@@ -269,7 +270,7 @@ theorem integral_Ioi_gaussianPDFReal (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) (c 
     field_simp_ring
   have hs : Tendsto (fun x : ℝ => (x - μ) / σ) atTop atTop := by
     have h1 : Tendsto (fun x : ℝ => x + -μ) atTop atTop :=
-      tendsto_atTop_add_const_right (-μ) tendsto_id
+      tendsto_atTop_add_const_right atTop (-μ) tendsto_id
     refine (h1.atTop_div_const hσ).congr fun x => ?_
     rw [sub_eq_add_neg]
   have hlim : Tendsto (fun x => -(erfc ((x - μ) / σ) / 2)) atTop (𝓝 0) := by

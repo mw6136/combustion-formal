@@ -89,6 +89,8 @@ theorem iem_variance_exp
   rw [neg_mul, Real.exp_neg, ← hconst, mul_assoc, mul_inv_cancel₀ (Real.exp_pos _).ne',
     mul_one]
 
+variable [DecidableEq ι]
+
 /-- Coalescence–dispersion pair mixing, Eq. (1.134): particles `p` and `q` both take the mean of
 their two values; all other particles are unchanged. -/
 def curlMix (ψ : ι → ℝ) (p q : ι) : ι → ℝ :=

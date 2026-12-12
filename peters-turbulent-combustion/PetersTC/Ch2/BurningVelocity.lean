@@ -124,11 +124,7 @@ theorem tendsto_smallDa (A B : ℝ) :
     rw [e, eq_div_iff hs.ne']
     linear_combination (-B) * hsq
   have hcont : Continuous (fun Da : ℝ => -(B * Real.sqrt Da) + Real.sqrt (B ^ 2 * Da + A)) := by
-    first
-    | fun_prop
-    | continuity
-    | exact ((continuous_const.mul Real.continuous_sqrt).neg).add
-        (Real.continuous_sqrt.comp ((continuous_const.mul continuous_id).add continuous_const))
+    fun_prop
   have hlim : Tendsto (fun Da : ℝ => -(B * Real.sqrt Da) + Real.sqrt (B ^ 2 * Da + A))
       (𝓝[>] 0) (𝓝 (-(B * Real.sqrt 0) + Real.sqrt (B ^ 2 * 0 + A))) :=
     (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
@@ -142,12 +138,7 @@ theorem tendsto_root_small_L (A B R : ℝ) :
     Tendsto (fun L : ℝ => root A B L R) (𝓝 0) (𝓝 (Real.sqrt (A * R))) := by
   have hcont : Continuous (fun L : ℝ => root A B L R) := by
     unfold root
-    first
-    | fun_prop
-    | continuity
-    | exact ((continuous_const.mul continuous_id).neg).add
-        (Real.continuous_sqrt.comp (((continuous_const.mul continuous_id).pow 2).add
-          continuous_const))
+    fun_prop
   have h : Tendsto (fun L : ℝ => root A B L R) (𝓝 0) (𝓝 (root A B 0 R)) := hcont.tendsto 0
   have h0 : root A B 0 R = Real.sqrt (A * R) := by
     unfold root
