@@ -115,7 +115,7 @@ theorem znd_quadratic_sonic {γ m p0 D u E p ρ : ℝ} (hγ : 1 < γ) (hm : 0 < 
     rw [← sub_pos, e, lt_div_iff₀ (by linarith : (0 : ℝ) < γ + 1)]
     constructor
     · intro h
-      have := (pos_iff_pos_of_mul_pos h).mp hu
+      have := right_pos_of_mul_pos hu h
       linarith
     · intro h
       exact mul_pos hu (by linarith)

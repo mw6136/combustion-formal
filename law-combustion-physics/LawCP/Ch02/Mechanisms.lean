@@ -448,8 +448,9 @@ theorem criticalFactor_ge {k2 kg kw R : ℝ} (hk2 : 0 < k2) (hkg : 0 ≤ kg) (hk
   have h1 : 2 * Real.sqrt (kg * kw) / k2 = 2 * Real.sqrt (kg * kw) * R / (k2 * R) :=
     (mul_div_mul_right _ _ hR.ne').symm
   rw [h1]
-  have h2 : 2 * Real.sqrt (kg * kw) * R / (k2 * R) ≤ (kg * R ^ 2 + kw) / (k2 * R) :=
-    (div_le_div_iff_of_pos_right (by positivity)).mpr key
+  have h2 : 2 * Real.sqrt (kg * kw) * R / (k2 * R) ≤ (kg * R ^ 2 + kw) / (k2 * R) := by
+    rw [div_eq_mul_inv, div_eq_mul_inv]
+    exact mul_le_mul_of_nonneg_right key (inv_nonneg.mpr (by positivity))
   linarith
 
 /-- The minimum is attained where `k_g[R]² = k_w`. -/

@@ -271,7 +271,7 @@ theorem cj_slope_iff {p v γ : ℝ} (hγ : 0 < γ) (hp : 0 < p) (hv1 : v ≠ 1)
     have h0 : 0 < -(p + (γ - 1) / (γ + 1)) / (v - (γ - 1) / (γ + 1)) - (p - 1) / (v - 1) := by
       linarith
     rw [key] at h0
-    have := (pos_iff_pos_of_mul_pos h0).mp hk
+    have := right_pos_of_mul_pos hk h0
     linarith
   · intro h
     have h0 : 0 < 2 * γ * p / ((γ + 1) * (v - (γ - 1) / (γ + 1))) *

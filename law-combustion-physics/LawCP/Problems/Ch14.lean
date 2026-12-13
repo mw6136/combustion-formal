@@ -118,7 +118,7 @@ theorem p2_cj_classification {T s'' P'' v v1 : ℝ} (hT : 0 < T) (hP : 0 < P'')
     have h1 : 0 < T * s'' := by
       rw [h]
       exact mul_pos (mul_pos (by norm_num) (sub_pos.mpr hv)) hP
-    exact pos_of_mul_pos_right h1 hT.le
+    exact right_pos_of_mul_pos hT h1
   · intro hv
     have h1 : T * s'' < 0 := by
       rw [h]

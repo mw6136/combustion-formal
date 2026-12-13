@@ -29,6 +29,15 @@ prebuilt Mathlib cache, and runs `lake build`. The resolved `lake-manifest.json`
 the run as the artifact `lake-manifest-law-combustion-physics`; commit it to this folder after
 the first successful build to make later builds reproducible.
 
+Lake never compiles a file whose imports failed, so a failed `lake build` shows only the first
+broken file in each import chain. When the build fails, the workflow therefore runs
+`scripts/all_errors.py`, which keeps rebuilding on the runner: after each attempt it replaces
+the proof of every declaration with an error by `sorry` (or blanks out a declaration whose
+statement has an error), keeping the line numbers, until everything that can compile has
+compiled. Its report, `build-errors.txt`, lists every error with the committed line numbers and
+is attached to the run as the artifact `build-errors-law-combustion-physics`. The rewrites exist
+only on the runner; the job still fails.
+
 ### Locally
 
 ```bash
@@ -39,6 +48,8 @@ lake build
 ```
 
 `scripts/gen_root.py` regenerates `LawCP.lean` (the root file that imports every module).
+`scripts/all_errors.py` lists every compilation error in one pass, as described above; run it from
+this folder after a failed `lake build`, on a copy you don't mind having rewritten.
 `scripts/check_ch06.py` evaluates the transcendental numbers quoted in the Chapter 6 problems.
 `scripts/eq_map.py` regenerates `EQUATIONS.md` from the docstrings; `scripts/book_equations.txt`
 lists the book's equation numbers for its coverage table.

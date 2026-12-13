@@ -107,7 +107,7 @@ theorem explosion_blowup : Tendsto (fun t : ℝ => -Real.log (1 - t)) (𝓝[<] 1
     · have ht' : t < 1 := ht
       show 1 - t ∈ Set.Ioi (0 : ℝ)
       exact Set.mem_Ioi.mpr (by linarith)
-  exact tendsto_neg_atBot_atTop.comp (Real.tendsto_log_nhdsWithin_zero_right.comp h1)
+  exact tendsto_neg_atBot_atTop.comp (LawCP.log_tendsto_atBot_zero_right.comp h1)
 
 /-- Eq. (8.1.14): with `T̃ = (c_v/q_cY_{F,o})T`, `ε = T̃_o²/T̃_a` and `τ_c = ε/(Be^{−T̃_a/T̃_o})`, the ignition
 delay `t_I = τ_c` is `c_v(T_o²/T_a)/(q_cY_{F,o}B e^{−T_a/T_o})`. -/
@@ -591,13 +591,9 @@ theorem similarity_heat_equation {F F' : ℝ → ℝ} (hF : ∀ η, HasDerivAt F
         (-(π / 2) * (x / Real.sqrt (π * t)) * F' (x / Real.sqrt (π * t)) * (1 / Real.sqrt (π * t))) x :=
       (hF' _).comp x (hηx x)
     refine (hc.div_const (Real.sqrt (π * t))).congr_deriv ?_
-    have key : -(π / 2) * (x / Real.sqrt (π * t)) * F' (x / Real.sqrt (π * t))
-          * (1 / Real.sqrt (π * t)) / Real.sqrt (π * t)
-        - F' (x / Real.sqrt (π * t)) * (-(x / Real.sqrt (π * t)) / (2 * t))
-        = x * F' (x / Real.sqrt (π * t)) / (2 * t * Real.sqrt (π * t) ^ 3)
-          * (Real.sqrt (π * t) ^ 2 - π * t) := by field_simp_ring
-    rw [hS2, sub_self, mul_zero] at key
-    exact sub_eq_zero.mp key
+    obtain ⟨q, hq⟩ : ∃ q, q = Real.sqrt (π * t) := ⟨_, rfl⟩
+    rw [← hq] at hS0 hS2 ⊢
+    linear_combination (norm := field_simp_ring) (x * F' (x / q) / (2 * t * q ^ 3)) * hS2
 
 /-- Eqs. (8.2.36)–(8.2.37), the convection-free formulation: with `ξ' = e^{−(π/4)η²}` and
 `T̃(η) = U(ξ(η))`, `T̃' = U'(ξ)e^{−(π/4)η²}` and `T̃'' = e^{−(π/2)η²}U''(ξ) − (π/2)ηT̃'`, so that

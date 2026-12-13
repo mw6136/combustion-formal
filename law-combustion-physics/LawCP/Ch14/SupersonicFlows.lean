@@ -248,8 +248,10 @@ noncomputable def phaseCoeff (α k : ℝ) : ℝ :=
 `(1 + k²)(α² + k²) − (α + k²)² = k²(α − 1)²`. -/
 theorem dispersion_root_bound {α : ℝ} (hα : 0 ≤ α) (k : ℝ) :
     α + k ^ 2 ≤ Real.sqrt ((1 + k ^ 2) * (α ^ 2 + k ^ 2)) := by
-  rw [Real.le_sqrt (by positivity) (by positivity)]
-  nlinarith [sq_nonneg (k * (α - 1))]
+  have h0 : 0 ≤ α + k ^ 2 := by positivity
+  calc α + k ^ 2 = Real.sqrt ((α + k ^ 2) ^ 2) := (Real.sqrt_sq h0).symm
+    _ ≤ Real.sqrt ((1 + k ^ 2) * (α ^ 2 + k ^ 2)) :=
+        Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (k * (α - 1))])
 
 theorem dampingCoeff_sq {α : ℝ} (hα : 0 ≤ α) (k : ℝ) :
     dampingCoeff α k ^ 2
@@ -896,21 +898,23 @@ theorem steady_characteristics {ζ ρ q Mf2 : ℝ} (hρq : ρ * q ^ 2 ≠ 0) (hM
   have hpos : 0 < Mf2 - 1 := by linarith
   have hpos0 := hpos.ne'
   have hs : 0 < Real.sqrt (Mf2 - 1) := Real.sqrt_pos.mpr hpos
-  have hs0 := hs.ne'
   have hs2 : Real.sqrt (Mf2 - 1) ^ 2 = Mf2 - 1 := Real.sq_sqrt hpos.le
+  obtain ⟨s, hsdef⟩ : ∃ s, s = Real.sqrt (Mf2 - 1) := ⟨_, rfl⟩
+  rw [← hsdef] at hs hs2 ⊢
+  have hs0 := hs.ne'
   rw [mul_eq_zero, or_iff_right hρq]
   constructor
   · intro h
-    have h2 : (ζ - 1 / Real.sqrt (Mf2 - 1)) * (ζ + 1 / Real.sqrt (Mf2 - 1)) = 0 := by
+    have h2 : (ζ - 1 / s) * (ζ + 1 / s) = 0 := by
       linear_combination (norm := field_simp_ring) (-(1 / (Mf2 - 1))) * h
-        + (1 / (Real.sqrt (Mf2 - 1) ^ 2 * (Mf2 - 1))) * hs2
+        + (1 / (s ^ 2 * (Mf2 - 1))) * hs2
     rcases mul_eq_zero.mp h2 with h3 | h3
     · left
       linarith
     · right
       linarith
   · rintro (h | h) <;> rw [h] <;>
-      linear_combination (norm := field_simp_ring) (1 / Real.sqrt (Mf2 - 1) ^ 2) * hs2
+      linear_combination (norm := field_simp_ring) (1 / s ^ 2) * hs2
 
 /-- Eqs. (14.4.47)–(14.4.48): the compatibility relations of steady two-dimensional reacting flow,
 `(M_f² − 1)^{1/2} dp ± ρq² dθ − q(M_f² − 1)^{−1/2} ∑ αᵢ(wᵢ/ρ) ds = 0` on `ζ±`
@@ -923,17 +927,19 @@ theorem steady_compatibility {ζ ρ q Mf2 dp dθ ds Q : ℝ} (hM : 1 < Mf2)
         Real.sqrt (Mf2 - 1) * dp - ρ * q ^ 2 * dθ - q / Real.sqrt (Mf2 - 1) * Q * ds = 0) := by
   have hpos : 0 < Mf2 - 1 := by linarith
   have hs : 0 < Real.sqrt (Mf2 - 1) := Real.sqrt_pos.mpr hpos
-  have hs0 := hs.ne'
   have hs2 : Real.sqrt (Mf2 - 1) ^ 2 = Mf2 - 1 := Real.sq_sqrt hpos.le
+  obtain ⟨s, hsdef⟩ : ∃ s, s = Real.sqrt (Mf2 - 1) := ⟨_, rfl⟩
+  rw [← hsdef] at hs hs2 ⊢
+  have hs0 := hs.ne'
   constructor
   · intro h
     rw [h] at hdet
-    linear_combination (norm := field_simp_ring) (-(1 / Real.sqrt (Mf2 - 1))) * hdet
-      + (dp / Real.sqrt (Mf2 - 1) + ρ * q ^ 2 * dθ / Real.sqrt (Mf2 - 1) ^ 2) * hs2
+    linear_combination (norm := field_simp_ring) (-(1 / s)) * hdet
+      + (dp / s + ρ * q ^ 2 * dθ / s ^ 2) * hs2
   · intro h
     rw [h] at hdet
-    linear_combination (norm := field_simp_ring) (-(1 / Real.sqrt (Mf2 - 1))) * hdet
-      + (dp / Real.sqrt (Mf2 - 1) - ρ * q ^ 2 * dθ / Real.sqrt (Mf2 - 1) ^ 2) * hs2
+    linear_combination (norm := field_simp_ring) (-(1 / s)) * hdet
+      + (dp / s - ρ * q ^ 2 * dθ / s ^ 2) * hs2
 
 /-! ### Section 14.5: steady one-dimensional detonations -/
 
@@ -1146,7 +1152,7 @@ theorem normal_shock {γ ρu uu pu ρN uN pN M2 : ℝ} (hγ : 1 < γ) (hρu : 0 
   have hρu0 := hρu.ne'
   have hM2 : 0 < M2 := by
     have h1 : 0 < γ * pu * M2 := by rw [hM]; positivity
-    exact pos_of_mul_pos_right h1 (by positivity)
+    exact right_pos_of_mul_pos (by positivity) h1
   have huN : uN ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hmass

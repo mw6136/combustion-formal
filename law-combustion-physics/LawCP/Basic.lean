@@ -10,15 +10,24 @@ Small facts used throughout the formalization of C. K. Law, *Combustion Physics*
 * square-root and quadratic-root lemmas;
 * products of real powers as exponentials of sums (used for equilibrium constants);
 * a criterion for two equations to be equivalent;
+* the sign of a factor of a positive product, and the limit of `log` at `0⁺`;
 * the mean value theorem in the form "zero derivative on an interval implies equal values";
 * derivatives of the exponential profiles that solve the book's convective–diffusive
   equations in planar and spherical geometry.
 -/
 
 /-- Clear denominators with `field_simp`, then close the goal with `ring1` if a goal remains.
-Falls back to `ring1` alone when there is nothing for `field_simp` to do. -/
+Falls back to `ring1` alone when there is nothing for `field_simp` to do. The last alternatives
+keep `√x` atomic: with `0 ≤ x` in context, `field_simp` would otherwise rewrite `√x ^ 2` to `x`
+where it appears explicitly but not inside an unexpanded square, which can leave a goal that is
+no longer a ring identity. -/
 macro "field_simp_ring" : tactic =>
-  `(tactic| first | (field_simp; ring1) | (field_simp; done) | ring1)
+  `(tactic| first
+    | (field_simp; ring1)
+    | (field_simp; done)
+    | ring1
+    | (field_simp [-Real.sq_sqrt, -Real.mul_self_sqrt]; ring1)
+    | (field_simp [-Real.sq_sqrt]; ring1))
 
 namespace LawCP
 
@@ -39,27 +48,30 @@ theorem eq_sqrt_of_sq_eq {a x : ℝ} (ha : 0 ≤ a) (h : a ^ 2 = x) : a = Real.s
 /-- `(√x)² = x` for `x ≥ 0`, stated with `^ 2`. -/
 theorem sqrt_sq_eq {x : ℝ} (hx : 0 ≤ x) : Real.sqrt x ^ 2 = x := Real.sq_sqrt hx
 
+/-- `(-b + s)/(2a)` is a root of `a x² + b x + c` whenever `s² = b² - 4ac` (`a ≠ 0`). -/
+theorem quadratic_root_of_sq {a b c s : ℝ} (ha : a ≠ 0) (hs : s ^ 2 = b ^ 2 - 4 * a * c) :
+    a * ((-b + s) / (2 * a)) ^ 2 + b * ((-b + s) / (2 * a)) + c = 0 := by
+  have ht : 2 * a * ((-b + s) / (2 * a)) = -b + s := by field_simp_ring
+  have h4 : 4 * a * (a * ((-b + s) / (2 * a)) ^ 2 + b * ((-b + s) / (2 * a)) + c) = 0 := by
+    linear_combination (2 * a * ((-b + s) / (2 * a)) + b + s) * ht + hs
+  exact (mul_eq_zero.mp h4).resolve_left (mul_ne_zero four_ne_zero ha)
+
 /-- The root `(-b + √(b² - 4ac))/(2a)` of a quadratic with nonnegative discriminant. -/
 theorem quadratic_root_plus {a b c : ℝ} (ha : a ≠ 0) (hd : 0 ≤ b ^ 2 - 4 * a * c) :
     a * ((-b + Real.sqrt (b ^ 2 - 4 * a * c)) / (2 * a)) ^ 2
-      + b * ((-b + Real.sqrt (b ^ 2 - 4 * a * c)) / (2 * a)) + c = 0 := by
-  have hs : Real.sqrt (b ^ 2 - 4 * a * c) ^ 2 = b ^ 2 - 4 * a * c := Real.sq_sqrt hd
-  have key : a * ((-b + Real.sqrt (b ^ 2 - 4 * a * c)) / (2 * a)) ^ 2
-      + b * ((-b + Real.sqrt (b ^ 2 - 4 * a * c)) / (2 * a)) + c
-      = (Real.sqrt (b ^ 2 - 4 * a * c) ^ 2 - (b ^ 2 - 4 * a * c)) / (4 * a) := by
-    field_simp_ring
-  rw [key, hs, sub_self, zero_div]
+      + b * ((-b + Real.sqrt (b ^ 2 - 4 * a * c)) / (2 * a)) + c = 0 :=
+  quadratic_root_of_sq ha (Real.sq_sqrt hd)
 
 /-- The root `(-b - √(b² - 4ac))/(2a)` of a quadratic with nonnegative discriminant. -/
 theorem quadratic_root_minus {a b c : ℝ} (ha : a ≠ 0) (hd : 0 ≤ b ^ 2 - 4 * a * c) :
     a * ((-b - Real.sqrt (b ^ 2 - 4 * a * c)) / (2 * a)) ^ 2
       + b * ((-b - Real.sqrt (b ^ 2 - 4 * a * c)) / (2 * a)) + c = 0 := by
-  have hs : Real.sqrt (b ^ 2 - 4 * a * c) ^ 2 = b ^ 2 - 4 * a * c := Real.sq_sqrt hd
-  have key : a * ((-b - Real.sqrt (b ^ 2 - 4 * a * c)) / (2 * a)) ^ 2
-      + b * ((-b - Real.sqrt (b ^ 2 - 4 * a * c)) / (2 * a)) + c
-      = (Real.sqrt (b ^ 2 - 4 * a * c) ^ 2 - (b ^ 2 - 4 * a * c)) / (4 * a) := by
-    field_simp_ring
-  rw [key, hs, sub_self, zero_div]
+  have hs : (-Real.sqrt (b ^ 2 - 4 * a * c)) ^ 2 = b ^ 2 - 4 * a * c := by
+    rw [neg_sq]
+    exact Real.sq_sqrt hd
+  have h := quadratic_root_of_sq ha hs
+  rw [show -b + -Real.sqrt (b ^ 2 - 4 * a * c) = -b - Real.sqrt (b ^ 2 - 4 * a * c) by ring] at h
+  exact h
 
 /-- Every root of `a x² + b x + c = 0` (with `a ≠ 0`) satisfies `(2ax + b)² = b² - 4ac`. -/
 theorem quadratic_root_sq {a b c x : ℝ} (h : a * x ^ 2 + b * x + c = 0) :
@@ -341,5 +353,22 @@ theorem iff_of_sub_eq_mul {A B C D K : ℝ} (hK : K ≠ 0) (h : A - B = K * (C -
   · intro hCD
     have h2 : A - B = 0 := by rw [h, hCD, sub_self, mul_zero]
     linear_combination h2
+
+/-! ### Signs and limits -/
+
+/-- If `0 < a` and `0 < a b`, then `0 < b`. -/
+theorem right_pos_of_mul_pos {a b : ℝ} (ha : 0 < a) (h : 0 < a * b) : 0 < b := by
+  by_contra hb
+  push_neg at hb
+  nlinarith
+
+/-- `log x → −∞` as `x → 0⁺`. -/
+theorem log_tendsto_atBot_zero_right :
+    Filter.Tendsto Real.log (nhdsWithin 0 (Set.Ioi 0)) Filter.atBot := by
+  refine Real.tendsto_log_nhdsWithin_zero.mono_left (nhdsWithin_mono _ ?_)
+  intro x hx
+  rw [Set.mem_Ioi] at hx
+  rw [Set.mem_compl_iff, Set.mem_singleton_iff]
+  exact hx.ne'
 
 end LawCP

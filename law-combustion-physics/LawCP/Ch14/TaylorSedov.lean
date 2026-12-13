@@ -520,7 +520,7 @@ theorem tendsto_log_singular_atBot {γ c k : ℝ} {A : ℝ → ℝ} (hγ : 0 < �
     · filter_upwards [self_mem_nhdsWithin] with V hV
       rw [Set.mem_Ioi, div_lt_iff₀ hγ] at hV
       exact mul_pos hc (by linarith)
-  have hlog := (Real.tendsto_log_nhdsWithin_zero_right.comp hB).const_mul_atBot hk
+  have hlog := (LawCP.log_tendsto_atBot_zero_right.comp hB).const_mul_atBot hk
   exact (hA.tendsto.mono_left nhdsWithin_le_nhds).add_atBot hlog
 
 /-- At the center of the blast (`V → 1/γ⁺`), `η → 0`. -/
