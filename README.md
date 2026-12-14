@@ -10,8 +10,8 @@ Lean files refer to the books.
 | Folder | Book |
 | --- | --- |
 | [`peters-turbulent-combustion/`](peters-turbulent-combustion/) | N. Peters, *Turbulent Combustion* (Cambridge University Press, 2000) |
-| [`law-combustion-physics/`](peters-turbulent-combustion/) | C. K. Law, *Combustion Physics* (Cambridge University Press, 2006) |
-| [`pope-turbulent-flows/`](peters-turbulent-combustion/) | S. B. Pope, *Turbulent Flows* (Cambridge University Press, 2000) |
+| [`law-combustion-physics/`](law-combustion-physics/) | C. K. Law, *Combustion Physics* (Cambridge University Press, 2006) |
+| [`pope-turbulent-flows/`](pope-turbulent-flows/) | S. B. Pope, *Turbulent Flows* (Cambridge University Press, 2000) |
 
 Each book's own README lists what is formalized, what is not and why, and the errata found.
 
