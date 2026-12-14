@@ -85,7 +85,7 @@ lists the book's equation numbers for its coverage table.
 * Each theorem's docstring cites the equation numbers it formalizes, for example "Eqs.
   (6.4.28)–(6.4.31)".
 
-## Errata found so far
+## Errata
 
 ### Book
 
@@ -294,7 +294,7 @@ lists the book's equation numbers for its coverage table.
   strong shock it is √(2γ(γ − 1))D/(γ + 1) (`p8_post_shock`). This is the source of the book's
   period (see "Book" above).
 
-## Not formalized (so far)
+## Not formalized
 
 The coverage table at the end of `EQUATIONS.md` shows that every book equation is cited. The items
 below are what remains: parts of the book that are not exact mathematical results (definitions,
