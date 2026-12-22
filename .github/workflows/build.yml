@@ -1,0 +1,119 @@
+name: Build
+
+# Builds every book in the repository. A book is any top-level folder that contains a
+# lakefile.toml or lakefile.lean; each one is built in its own job, with the Lean and
+# Mathlib versions pinned in that folder. Adding a book needs no change to this file.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch cancels a run that is still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  find:
+    name: Find the books
+    runs-on: ubuntu-latest
+    outputs:
+      projects: ${{ steps.list.outputs.projects }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: List the top-level folders that contain a lakefile
+        id: list
+        run: |
+          set -euo pipefail
+          projects=$(find . -mindepth 2 -maxdepth 2 -type f \
+              \( -name lakefile.toml -o -name lakefile.lean \) -printf '%h\n' \
+            | sed 's#^\./##' | sort -u | jq -R . | jq -sc .)
+          echo "Books found: $projects"
+          echo "projects=$projects" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.project }}
+    needs: find
+    if: needs.find.outputs.projects != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      # One book failing does not stop the others.
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.find.outputs.projects) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: Check that every proof is complete
+        run: |
+          if grep -rnwE --include='*.lean' --exclude-dir=.lake 'sorry|admit' .; then
+            echo "::error::Found sorry or admit in ${{ matrix.project }}"
+            exit 1
+          fi
+          if grep -rnE --include='*.lean' --exclude-dir=.lake '^\s*axiom\s' .; then
+            echo "::error::Found an axiom declaration in ${{ matrix.project }}"
+            exit 1
+          fi
+
+      - name: Install elan (the Lean toolchain manager)
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            -o "$RUNNER_TEMP/elan-init.sh"
+          bash "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Show the toolchain pinned in lean-toolchain
+        run: |
+          lean --version
+          lake --version
+
+      - name: Fetch Mathlib's prebuilt cache
+        run: |
+          if grep -qi mathlib lakefile.toml lakefile.lean 2>/dev/null; then
+            lake exe cache get
+          else
+            echo "This book does not depend on Mathlib."
+          fi
+
+      - name: Build
+        id: build
+        run: lake build
+
+      # Lake never compiles a file whose imports failed, so the Build log shows only the first
+      # broken file in each import chain. If the book has scripts/all_errors.py, this step keeps
+      # rebuilding past the broken declarations (on this runner only, never committed) and
+      # writes every error to build-errors.txt. The job still fails.
+      - name: List every error
+        if: failure() && steps.build.outcome == 'failure'
+        run: |
+          if [ -f scripts/all_errors.py ]; then
+            python3 scripts/all_errors.py
+          else
+            echo "This book has no scripts/all_errors.py; the Build step shows the first errors."
+          fi
+
+      - name: Upload the error list
+        if: failure() && steps.build.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-errors-${{ matrix.project }}
+          path: |
+            ${{ matrix.project }}/build-errors.txt
+            ${{ matrix.project }}/build-round-*.log
+          if-no-files-found: ignore
+
+      - name: Upload the resolved lake manifest
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lake-manifest-${{ matrix.project }}
+          path: ${{ matrix.project }}/lake-manifest.json
+          if-no-files-found: ignore
